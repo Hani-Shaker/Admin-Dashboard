@@ -106,6 +106,63 @@ export default function Dashboard() {
 
       <div className="grid gap-6 xl:grid-cols-5">
 
+        {/* ========================================================= */}
+        {/* YOUR TASK: TOP PRODUCTS TABLE STARTS HERE                 */}
+        {/* ========================================================= */}
+        <section className={`${card} xl:col-span-5`}>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">Top Products</h2>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
+              Top 5
+            </span>
+          </div>
+
+          {s.top.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+              No products sold yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-600">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Product</th>
+                    <th className="px-4 py-3 font-semibold text-center">Quantity Sold</th>
+                    <th className="px-4 py-3 font-semibold text-right">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {s.top.map((product, index) => (
+                    <tr key={index} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {product.img ? (
+                            <img src={product.img} alt={product.name} className="h-10 w-10 rounded-md object-cover border border-slate-200" />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-400">
+                              <Package size={16} />
+                            </div>
+                          )}
+                          <span className="font-medium text-slate-800">{product.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center font-medium">
+                        {product.units}
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-emerald-600">
+                        {money(product.revenue)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        {/* ========================================================= */}
+        {/* YOUR TASK: TOP PRODUCTS TABLE ENDS HERE                   */}
+        {/* ========================================================= */}
+
       </div>
 
       <section className={card}>
