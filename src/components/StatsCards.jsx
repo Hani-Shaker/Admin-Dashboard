@@ -9,8 +9,8 @@ const stats = [
     change: "+12.5%",
     description: "from last month",
     icon: FiDollarSign,
-    iconBg: "bg-green-100",
-    iconColor: "text-green-600",
+    iconBg: "bg-green-100 dark:bg-green-500/15",
+    iconColor: "text-green-600 dark:text-green-300",
     positive: true,
   },
   {
@@ -20,8 +20,8 @@ const stats = [
     change: "+8.2%",
     description: "from last month",
     icon: FiShoppingCart,
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
+    iconBg: "bg-blue-100 dark:bg-blue-500/15",
+    iconColor: "text-blue-600 dark:text-blue-300",
     positive: true,
   },
   {
@@ -31,8 +31,8 @@ const stats = [
     change: "+5.4%",
     description: "from last month",
     icon: FiUsers,
-    iconBg: "bg-purple-100",
-    iconColor: "text-purple-600",
+    iconBg: "bg-purple-100 dark:bg-purple-500/15",
+    iconColor: "text-purple-600 dark:text-purple-300",
     positive: true,
   },
 ];
@@ -67,11 +67,11 @@ export default function StatsCards() {
             </div>
 
             <div className="mt-5 flex items-center gap-2 text-sm">
-              <span className="font-semibold text-green-600">
+              <span className="font-semibold text-green-600 dark:text-green-400">
                 {stat.change}
               </span>
 
-              <span className="text-gray-400">
+              <span className="text-gray-400 dark:text-slate-500">
                 {stat.description}
               </span>
             </div>

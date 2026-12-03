@@ -52,10 +52,10 @@ const orders = [
 ];
 
 const statusStyles = {
-  Delivered: "bg-green-100 text-green-700",
-  Pending: "bg-yellow-100 text-yellow-700",
-  Processing: "bg-blue-100 text-blue-700",
-  Cancelled: "bg-red-100 text-red-700",
+  Delivered: "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
+  Pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300",
+  Processing: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Cancelled: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
 };
 
 function RecentOrders() {
@@ -65,16 +65,16 @@ function RecentOrders() {
     .slice(0, 5);
 
   return (
-    <section className="w-full rounded-xl bg-white p-5 shadow-sm">
+    <section className="w-full rounded-xl bg-white p-5 shadow-sm dark:bg-slate-800">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-gray-800">
+        <h2 className="text-xl font-semibold text-gray-800 dark:text-white dark:text-blue-400 dark:hover:text-blue-300">
           Recent Orders
         </h2>
 
         <button
           type="button"
-          className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
+          className="text-sm font-medium text-blue-600 transition hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
         >
           View All
         </button>
@@ -82,7 +82,7 @@ function RecentOrders() {
 
       {/* Orders Table */}
       {recentOrders.length === 0 ? (
-        <div className="py-10 text-center text-gray-500">
+        <div className="py-10 text-center text-gray-500 dark:text-slate-400">
           No orders found.
         </div>
       ) : (
@@ -90,7 +90,7 @@ function RecentOrders() {
           <table className="w-full min-w-[650px] text-left">
             {/* Table Header */}
             <thead>
-              <tr className="border-b border-gray-200 text-sm text-gray-500">
+              <tr className="border-b border-gray-200 text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
                 <th className="px-4 py-3 font-medium">
                   Order ID
                 </th>
@@ -118,25 +118,25 @@ function RecentOrders() {
               {recentOrders.map((order) => (
                 <tr
                   key={order.id}
-                  className="border-b border-gray-100 transition hover:bg-gray-50 last:border-0"
+                  className="border-b border-gray-100 transition hover:bg-gray-50 last:border-0 dark:border-slate-700 dark:hover:bg-slate-700/50"
                 >
                   {/* Order ID */}
-                  <td className="px-4 py-4 text-sm font-medium text-gray-800">
+                  <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-slate-100">
                     {order.id}
                   </td>
 
                   {/* Customer */}
-                  <td className="px-4 py-4 text-sm text-gray-600">
+                  <td className="px-4 py-4 text-sm text-gray-600 dark:text-slate-300">
                     {order.customer}
                   </td>
 
                   {/* Date */}
-                  <td className="px-4 py-4 text-sm text-gray-600">
+                  <td className="px-4 py-4 text-sm text-gray-600 dark:text-slate-300">
                     {order.date}
                   </td>
 
                   {/* Total */}
-                  <td className="px-4 py-4 text-sm font-medium text-gray-800">
+                  <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-slate-100">
                     {order.total.toLocaleString()} EGP
                   </td>
 
@@ -145,7 +145,7 @@ function RecentOrders() {
                     <span
                       className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
                         statusStyles[order.status] ||
-                        "bg-gray-100 text-gray-700"
+                        "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-300"
                       }`}
                     >
                       {order.status}
