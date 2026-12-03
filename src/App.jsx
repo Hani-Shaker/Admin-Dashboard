@@ -4,6 +4,8 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ComingSoon from './pages/ComingSoon';
+import AdminCarts from './pages/AdminCarts';
+
 
 export default function App() {
   return (
@@ -18,7 +20,7 @@ export default function App() {
           <Route path="settings" element={<ComingSoon title="Settings" />} />
           <Route path="orders" element={<ComingSoon title="Orders" />} />
           <Route path="users" element={<ComingSoon title="Users" />} />
-          <Route path="carts" element={<ComingSoon title="Carts" />} />
+          <Route path="carts" element={<AdminCarts />} />
         </Route>
       </Route>
 
