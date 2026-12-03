@@ -5,6 +5,8 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Orders from './pages/Orders'; // 👈 Imported your new component
 import ComingSoon from './pages/ComingSoon';
+import AdminCarts from './pages/AdminCarts';
+
 
 export default function App() {
   return (
@@ -22,7 +24,7 @@ export default function App() {
           <Route path="orders" element={<Orders />} /> 
           
           <Route path="users" element={<ComingSoon title="Users" />} />
-          <Route path="carts" element={<ComingSoon title="Carts" />} />
+          <Route path="carts" element={<AdminCarts />} />
         </Route>
       </Route>
 
