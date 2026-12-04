@@ -8,7 +8,7 @@ import {
     Store,
 } from 'lucide-react';
 
-import './Settings.css';
+import './settings.css';
 
 export default function Settings() {
     return (
