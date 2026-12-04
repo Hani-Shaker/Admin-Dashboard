@@ -40,7 +40,7 @@
 //         <h1 className="max-w-lg text-5xl font-extrabold leading-tight">Manage Your Store Like a Pro</h1>
 //         <p className="mt-6 max-w-lg text-lg text-white/90">Control products, orders, users, carts and analytics from a modern dashboard experience.</p>
 //         <ul className="mt-10 max-w-lg space-y-3">
-//           {features.map((f) => <li key={f} className="rounded-2xl bg-white/15 px-5 py-4 font-medium">✓ {f}</li>)}
+//           {features.map((f) => <li key={f} className="rounded-2xl bg-white/15 px-5 py-4 font-medium"> {f}</li>)}
 //         </ul>
 //       </div>
 
@@ -82,7 +82,7 @@
 
 //           <button type="submit" disabled={isSubmitting}
 //             className="w-full rounded-xl bg-cyan-500 py-3.5 font-semibold text-white transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60">
-//             {isSubmitting ? 'Signing in…' : 'Sign In'}
+//             {isSubmitting ? 'Signing in...' : 'Sign In'}
 //           </button>
 //         </form>
 //       </div>
@@ -97,6 +97,7 @@ import { toast } from "react-toastify";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import Icon from "../components/Icon";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -271,6 +272,40 @@ export default function Login() {
     }
   };
 
+  const handleGoogle = async (credential) => {
+    setServerError("");
+
+    try {
+      const { data } = await api.post("/auth/google", { credential });
+
+      const token = data.token;
+      let loggedUser = data.user;
+
+      if (!loggedUser) {
+        const me = await api.get("/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        loggedUser = me.data.user || me.data;
+      }
+
+      if (loggedUser?.role !== "admin") {
+        const msg = "Access denied. This dashboard is for administrators only.";
+        setServerError(msg);
+        toast.error(msg);
+        return;
+      }
+
+      login(loggedUser, token);
+      toast.success(`Welcome back, ${loggedUser.username || "Admin"}!`);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      const msg =
+        err.response?.data?.message || "Google sign-in failed. Please try again.";
+      setServerError(msg);
+      toast.error(msg);
+    }
+  };
+
   const inputBase =
     "block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100";
 
@@ -340,7 +375,7 @@ export default function Login() {
           </div>
 
           <p className="relative text-xs text-blue-100">
-            © {new Date().getFullYear()} Koda Commerce
+            (c) {new Date().getFullYear()} Koda Commerce
           </p>
 
         </aside>
@@ -479,10 +514,18 @@ export default function Login() {
 
               </form>
 
+              <div className="my-5 flex items-center gap-3 text-xs font-medium text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" />
+                OR
+                <span className="h-px flex-1 bg-slate-200" />
+              </div>
+
+              <GoogleSignInButton onCredential={handleGoogle} />
+
             </div>
 
             <p className="mt-6 text-center text-xs text-slate-500">
-              Restricted area — authorized administrators only.
+              Restricted area - authorized administrators only.
             </p>
 
           </div>

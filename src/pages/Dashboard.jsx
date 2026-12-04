@@ -100,7 +100,7 @@ export default function Dashboard() {
         <StatCard label="Pending Orders" value={s.byStatus.pending} hint="Awaiting action" icon={Clock} tone="amber" />
         <StatCard label="Revenue" value={money(s.revenue)} hint="Excluding cancelled orders" icon={DollarSign} tone="rose" />
         <StatCard label="This Month" value={money(s.month)} hint="Sales this month" icon={ShoppingCart} tone="sky" />
-        <StatCard label="Top Product" value={s.top[0]?.name || '—'} hint={s.top[0] ? `${s.top[0].units} units sold` : 'No sales yet'} icon={Package} tone="indigo" />
+        <StatCard label="Top Product" value={s.top[0]?.name || '-'} hint={s.top[0] ? `${s.top[0].units} units sold` : 'No sales yet'} icon={Package} tone="indigo" />
         <StatCard label="Users" value={s.customers} hint="Registered customers" icon={Users} tone="slate" />
       </section>
 
@@ -179,7 +179,7 @@ export default function Dashboard() {
                 <div className="min-w-0">
                   <p className="font-semibold">{o.user?.username || o.user?.name || 'Customer'}</p>
                   <p className="truncate text-sm text-slate-500 dark:text-slate-400">
-                    {itemsOf(o).map(itemName).join(', ') || 'Order'} • {date(o.createdAt)}
+                    {itemsOf(o).map(itemName).join(', ') || 'Order'} - {date(o.createdAt)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

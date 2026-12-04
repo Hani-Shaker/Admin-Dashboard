@@ -2,4 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-slate-50 text-slate-900 font-sans antialiased; }
+/* ============================================================
+   THEME TOKENS - the single place that defines light & dark.
+   Use them anywhere: bg-surface, text-fg, border-line, ...
+   New components need NO `dark:` classes.
+   ============================================================ */
+@layer base {
+  :root {
+    --page: 248 250 252;      /* app background        */
+    --surface: 255 255 255;   /* cards, header, modals */
+    --surface-2: 241 245 249; /* table head, inputs    */
+    --line: 226 232 240;      /* borders, dividers     */
+    --fg: 15 23 42;           /* main text             */
+    --fg-soft: 51 65 85;      /* secondary text        */
+    --muted: 100 116 139;     /* hints, placeholders   */
+    --accent: 6 182 212;      /* brand colour          */
+    --accent-fg: 255 255 255; /* text on accent        */
+    --soft: 238 240 255;      /* soft highlight        */
+  }
+  .dark {
+    color-scheme: dark;
+    --page: 2 6 23;
+    --surface: 15 23 42;
+    --surface-2: 30 41 59;
+    --line: 30 41 59;
+    --fg: 248 250 252;
+    --fg-soft: 203 213 225;
+    --muted: 148 163 184;
+    --accent: 6 182 212;
+    --accent-fg: 255 255 255;
+    --soft: 30 41 59;
+  }
+
+  /* every border without an explicit colour uses the subtle theme line colour */
+  *, ::before, ::after { border-color: rgb(var(--line)); }
+
+  body {
+    @apply font-sans antialiased;
+    background-color: rgb(var(--page));
+    color: rgb(var(--fg));
+  }
+
+  /* ----------------------------------------------------------
+     SAFETY NET: any component written with plain light classes
+     (bg-white, text-slate-900, border-slate-200 ...) adapts to
+     dark mode automatically. Explicit `dark:` classes still win.
+     ---------------------------------------------------------- */
+  .dark .bg-white { background-color: rgb(var(--surface)); }
+  .dark .bg-slate-50 { background-color: rgb(var(--page)); }
+  .dark .bg-slate-100 { background-color: rgb(var(--surface-2)); }
+  .dark .text-slate-900, .dark .text-slate-800, .dark .text-gray-800, .dark .text-gray-900 { color: rgb(var(--fg)); }
+  .dark .text-slate-700, .dark .text-slate-600, .dark .text-gray-700, .dark .text-gray-600 { color: rgb(var(--fg-soft)); }
+  .dark .text-slate-500, .dark .text-slate-400, .dark .text-gray-500, .dark .text-gray-400 { color: rgb(var(--muted)); }
+  .dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300,
+  .dark .border-gray-100, .dark .border-gray-200 { border-color: rgb(var(--line)); }
+  .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+  .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--line)); }
+  .dark .placeholder-slate-400::placeholder, .dark .placeholder-gray-400::placeholder { color: rgb(var(--muted)); }
+  .dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: rgb(var(--surface-2)); }
+  .dark input, .dark select, .dark textarea { color-scheme: dark; }
+  .dark .bg-emerald-50{background-color:rgb(16 185 129 / .12)}
+  .dark .bg-emerald-100{background-color:rgb(16 185 129 / .2)}
+  .dark .border-emerald-100,.dark .border-emerald-200{border-color:rgb(16 185 129 / .3)}
+  .dark .text-emerald-600,.dark .text-emerald-700,.dark .text-emerald-800{color:rgb(110 231 183)}
+  .dark .bg-green-50{background-color:rgb(34 197 94 / .12)}
+  .dark .bg-green-100{background-color:rgb(34 197 94 / .2)}
+  .dark .border-green-100,.dark .border-green-200{border-color:rgb(34 197 94 / .3)}
+  .dark .text-green-600,.dark .text-green-700,.dark .text-green-800{color:rgb(134 239 172)}
+  .dark .bg-amber-50{background-color:rgb(245 158 11 / .12)}
+  .dark .bg-amber-100{background-color:rgb(245 158 11 / .2)}
+  .dark .border-amber-100,.dark .border-amber-200{border-color:rgb(245 158 11 / .3)}
+  .dark .text-amber-600,.dark .text-amber-700,.dark .text-amber-800{color:rgb(252 211 77)}
+  .dark .bg-yellow-50{background-color:rgb(234 179 8 / .12)}
+  .dark .bg-yellow-100{background-color:rgb(234 179 8 / .2)}
+  .dark .border-yellow-100,.dark .border-yellow-200{border-color:rgb(234 179 8 / .3)}
+  .dark .text-yellow-600,.dark .text-yellow-700,.dark .text-yellow-800{color:rgb(253 224 71)}
+  .dark .bg-orange-50{background-color:rgb(249 115 22 / .12)}
+  .dark .bg-orange-100{background-color:rgb(249 115 22 / .2)}
+  .dark .border-orange-100,.dark .border-orange-200{border-color:rgb(249 115 22 / .3)}
+  .dark .text-orange-600,.dark .text-orange-700,.dark .text-orange-800{color:rgb(253 186 116)}
+  .dark .bg-red-50{background-color:rgb(239 68 68 / .12)}
+  .dark .bg-red-100{background-color:rgb(239 68 68 / .2)}
+  .dark .border-red-100,.dark .border-red-200{border-color:rgb(239 68 68 / .3)}
+  .dark .text-red-600,.dark .text-red-700,.dark .text-red-800{color:rgb(252 165 165)}
+  .dark .bg-rose-50{background-color:rgb(244 63 94 / .12)}
+  .dark .bg-rose-100{background-color:rgb(244 63 94 / .2)}
+  .dark .border-rose-100,.dark .border-rose-200{border-color:rgb(244 63 94 / .3)}
+  .dark .text-rose-600,.dark .text-rose-700,.dark .text-rose-800{color:rgb(253 164 175)}
+  .dark .bg-sky-50{background-color:rgb(14 165 233 / .12)}
+  .dark .bg-sky-100{background-color:rgb(14 165 233 / .2)}
+  .dark .border-sky-100,.dark .border-sky-200{border-color:rgb(14 165 233 / .3)}
+  .dark .text-sky-600,.dark .text-sky-700,.dark .text-sky-800{color:rgb(125 211 252)}
+  .dark .bg-blue-50{background-color:rgb(59 130 246 / .12)}
+  .dark .bg-blue-100{background-color:rgb(59 130 246 / .2)}
+  .dark .border-blue-100,.dark .border-blue-200{border-color:rgb(59 130 246 / .3)}
+  .dark .text-blue-600,.dark .text-blue-700,.dark .text-blue-800{color:rgb(147 197 253)}
+  .dark .bg-indigo-50{background-color:rgb(99 102 241 / .12)}
+  .dark .bg-indigo-100{background-color:rgb(99 102 241 / .2)}
+  .dark .border-indigo-100,.dark .border-indigo-200{border-color:rgb(99 102 241 / .3)}
+  .dark .text-indigo-600,.dark .text-indigo-700,.dark .text-indigo-800{color:rgb(165 180 252)}
+  .dark .bg-violet-50{background-color:rgb(139 92 246 / .12)}
+  .dark .bg-violet-100{background-color:rgb(139 92 246 / .2)}
+  .dark .border-violet-100,.dark .border-violet-200{border-color:rgb(139 92 246 / .3)}
+  .dark .text-violet-600,.dark .text-violet-700,.dark .text-violet-800{color:rgb(196 181 253)}
+  .dark .bg-purple-50{background-color:rgb(168 85 247 / .12)}
+  .dark .bg-purple-100{background-color:rgb(168 85 247 / .2)}
+  .dark .border-purple-100,.dark .border-purple-200{border-color:rgb(168 85 247 / .3)}
+  .dark .text-purple-600,.dark .text-purple-700,.dark .text-purple-800{color:rgb(216 180 254)}
+  .dark .bg-cyan-50{background-color:rgb(6 182 212 / .12)}
+  .dark .bg-cyan-100{background-color:rgb(6 182 212 / .2)}
+  .dark .border-cyan-100,.dark .border-cyan-200{border-color:rgb(6 182 212 / .3)}
+  .dark .text-cyan-600,.dark .text-cyan-700,.dark .text-cyan-800{color:rgb(103 232 249)}
+}
+
+/* Fallback so the token classes work even if tailwind.config.js was not updated */
+.bg-accent { background-color: rgb(var(--accent)); }
+.bg-accent\/10 { background-color: rgb(var(--accent) / 0.1); }
+.bg-page { background-color: rgb(var(--page)); }
+.bg-surface { background-color: rgb(var(--surface)); }
+.bg-surface-2 { background-color: rgb(var(--surface-2)); }
+.border-line { border-color: rgb(var(--line)); }
+.divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--line)); }
+.text-accent { color: rgb(var(--accent)); }
+.text-accent-fg { color: rgb(var(--accent-fg)); }
+.text-fg { color: rgb(var(--fg)); }
+.text-fg-soft { color: rgb(var(--fg-soft)); }
+.text-muted { color: rgb(var(--muted)); }
+.focus\:border-accent:focus { border-color: rgb(var(--accent)); }
+.hover\:bg-surface-2:hover { background-color: rgb(var(--surface-2)); }
+.hover\:text-fg:hover { color: rgb(var(--fg)); }
+.placeholder\:text-muted::placeholder { color: rgb(var(--muted)); }

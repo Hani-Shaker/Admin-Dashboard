@@ -16,20 +16,20 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={onClose} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-navy text-slate-300 transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center gap-3 border-b border-white/10 px-6 py-5">
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-500 text-white"><Store size={22} /></div>
+        <div className="flex items-center gap-3 border-b border-line px-6 py-5">
+          <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-fg"><Store size={22} /></div>
           <div className="flex-1">
-            <p className="font-bold leading-tight text-white">KODA STORE</p>
-            <p className="text-xs text-slate-400">Admin Panel</p>
+            <p className="font-bold leading-tight text-fg">KODA STORE</p>
+            <p className="text-xs text-muted">Admin Panel</p>
           </div>
-          <button onClick={onClose} aria-label="Close menu" className="lg:hidden"><X size={20} /></button>
+          <button onClick={onClose} aria-label="Close menu" className="text-muted lg:hidden"><X size={20} /></button>
         </div>
 
-        <p className="px-6 pb-2 pt-6 text-xs font-medium tracking-wide text-slate-500">MAIN MENU</p>
+        <p className="px-6 pb-2 pt-6 text-xs font-medium tracking-wide text-muted">MAIN MENU</p>
         <nav className="flex-1 space-y-1 px-3">
           {links.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -39,7 +39,7 @@ export default function Sidebar({ open, onClose }) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-indigo-500/15 text-white' : 'hover:bg-white/5 hover:text-white'
+                  isActive ? 'bg-accent/10 text-accent' : 'text-fg-soft hover:bg-surface-2 hover:text-fg'
                 }`
               }
             >
@@ -48,7 +48,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <p className="border-t border-white/10 px-6 py-4 text-xs text-slate-500">© 2026 KODA Store</p>
+        <p className="border-t border-line px-6 py-4 text-xs text-muted">(c) 2026 KODA Store</p>
       </aside>
     </>
   );

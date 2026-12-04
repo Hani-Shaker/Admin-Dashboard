@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { getAdminCarts } from '../api/adminCartApi';
 import './AdminCarts.css';
+import { AlertTriangle, ShoppingCart, Package, DollarSign } from 'lucide-react';
 
 export default function AdminCarts() {
   const [carts, setCarts] = useState([]);
@@ -86,7 +87,7 @@ export default function AdminCarts() {
     return (
       <div className="carts-page">
         <div className="carts-error">
-          <div className="error-icon">⚠️</div>
+          <div className="error-icon"><AlertTriangle size={28} /></div>
 
           <h2>Something went wrong!</h2>
 
@@ -116,7 +117,7 @@ export default function AdminCarts() {
       <div className="carts-stats">
         <div className="carts-stat-card">
           <div className="stat-top">
-            <span className="stat-icon carts-icon">🛒</span>
+            <span className="stat-icon carts-icon"><ShoppingCart size={22} /></span>
             <span className="stat-badge">All Carts</span>
           </div>
 
@@ -126,7 +127,7 @@ export default function AdminCarts() {
 
         <div className="carts-stat-card">
           <div className="stat-top">
-            <span className="stat-icon items-icon">📦</span>
+            <span className="stat-icon items-icon"><Package size={22} /></span>
             <span className="stat-badge">Products</span>
           </div>
 
@@ -136,7 +137,7 @@ export default function AdminCarts() {
 
         <div className="carts-stat-card">
           <div className="stat-top">
-            <span className="stat-icon value-icon">💰</span>
+            <span className="stat-icon value-icon"><DollarSign size={22} /></span>
             <span className="stat-badge">Combined Value</span>
           </div>
 

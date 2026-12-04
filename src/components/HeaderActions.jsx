@@ -2,7 +2,7 @@ import { Bell, LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
 const iconBtn =
-  "grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700";
+  "grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-fg-soft transition hover:bg-surface-2";
 
 export default function HeaderActions({ user, onLogout }) {
   const { theme, toggleTheme } = useTheme();
@@ -26,13 +26,13 @@ export default function HeaderActions({ user, onLogout }) {
         {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
       </button>
 
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-1.5">
         <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 font-semibold text-white">
           {name.charAt(0).toUpperCase()}
         </div>
         <div className="hidden leading-tight sm:block">
-          <p className="font-semibold text-slate-900 dark:text-white">{name}</p>
-          <p className="text-sm capitalize text-slate-500 dark:text-slate-400">{role}</p>
+          <p className="font-semibold text-fg">{name}</p>
+          <p className="text-sm capitalize text-muted">{role}</p>
         </div>
       </div>
 

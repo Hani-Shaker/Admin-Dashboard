@@ -22,7 +22,7 @@ import ConfirmModal from "../components/ConfirmModal";
 const formatPrice = (price) => {
   const value = Number(price);
 
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
 
   return new Intl.NumberFormat("en-EG", {
     style: "currency",
@@ -473,7 +473,7 @@ export default function Products() {
                               {product.name || "Unnamed Product"}
                             </p>
                             <p className="mt-1 text-xs text-slate-400">
-                              ID: {product._id?.slice(-8) || "—"}
+                              ID: {product._id?.slice(-8) || "-"}
                             </p>
                           </div>
                         </div>
@@ -481,12 +481,12 @@ export default function Products() {
 
                       <td className="px-5 py-4">
                         <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-600">
-                          {product.category || "—"}
+                          {product.category || "-"}
                         </span>
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-600">
-                        {product.brand || "—"}
+                        {product.brand || "-"}
                       </td>
 
                       <td className="px-5 py-4">

@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 
 import ProductForm from "../components/ProductForm";
 import { createProduct } from "../api/products";
+import { getErrorMessage } from "../api/axios";
 
 export default function AddProduct() {
   const navigate = useNavigate();
@@ -19,10 +20,7 @@ export default function AddProduct() {
       toast.success("Product created successfully.");
       navigate("/dashboard/products");
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-          "Could not create product. Please try again."
-      );
+      toast.error(getErrorMessage(error));
     } finally {
       setSubmitting(false);
     }

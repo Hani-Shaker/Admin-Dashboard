@@ -203,7 +203,6 @@ export default function Orders() {
 
         {/* Footer Pagination */}
         <div className="border-t border-slate-200 px-6 py-4 flex items-center justify-between bg-white">
-          {/* 👇 Changed to "Page X of Y" 👇 */}
           <p className="text-sm text-slate-500">
             Page <span className="font-semibold text-slate-800">{currentPage}</span> of <span className="font-semibold text-slate-800">{totalPages || 1}</span>
           </p>
@@ -352,7 +351,7 @@ export default function Orders() {
                           </div>
                           <div>
                             <p className="text-sm font-semibold text-slate-800 line-clamp-1">{product.name || 'Product'}</p>
-                            <p className="text-xs text-slate-500">× {quantity} · {money(itemPrice)}</p>
+                            <p className="text-xs text-slate-500">× {quantity} - {money(itemPrice)}</p>
                           </div>
                         </div>
                         <p className="text-sm font-bold text-slate-800 whitespace-nowrap ml-2">{money(itemPrice * quantity)}</p>

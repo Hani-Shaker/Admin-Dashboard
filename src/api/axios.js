@@ -22,7 +22,18 @@ api.interceptors.response.use(
   }
 );
 
-export const getErrorMessage = (err) =>
-  err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.';
+export const getErrorMessage = (err) => {
+  const data = err?.response?.data;
+
+  // Validation errors returned as an array
+  const list = Array.isArray(data?.errors)
+    ? data.errors.map((e) => (typeof e === 'string' ? e : e?.msg || e?.message)).filter(Boolean)
+    : [];
+  if (list.length) return list.join(' | ');
+
+  if (data?.message || data?.error) return data.message || data.error;
+  if (err?.request && !err?.response) return 'Cannot reach the server. Check your connection and VITE_API_URL.';
+  return err?.message || 'Something went wrong. Please try again.';
+};
 
 export default api;

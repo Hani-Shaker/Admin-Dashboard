@@ -12,6 +12,7 @@ import {
   FileText,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const MAX_IMAGES = 5;
 
@@ -263,7 +264,15 @@ export default function ProductForm({
     if (submitting) return;
 
     if (!validate()) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast.error("Please fix the highlighted fields before saving.");
+
+      // Scroll to the first visible error (a field or the images section).
+      setTimeout(() => {
+        document
+          .querySelector("p.text-rose-600")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
+
       return;
     }
 
@@ -323,7 +332,7 @@ export default function ProductForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
