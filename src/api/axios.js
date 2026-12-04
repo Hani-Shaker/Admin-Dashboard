@@ -1,15 +1,29 @@
 import axios from 'axios';
 
+export const ADMIN_ONLY_MESSAGE = 'This action is for admins only.';
+
+let sessionRole = null;
+export const setSessionRole = (role) => {
+  sessionRole = role || null;
+};
+const isNonAdmin = () => sessionRole !== null && sessionRole !== 'admin';
+
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
 
-// Request interceptor: attach the token automatically
+const WRITE_METHODS = ['post', 'put', 'patch', 'delete'];
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
+
+  const method = (config.method || 'get').toLowerCase();
+  const isAuthCall = config.url?.includes('/auth/');
+  if (isNonAdmin() && WRITE_METHODS.includes(method) && !isAuthCall) {
+    return Promise.reject(Object.assign(new Error(ADMIN_ONLY_MESSAGE), { isAdminOnly: true, config }));
+  }
   return config;
 });
 
-// Response interceptor: log the user out on 401
 api.interceptors.response.use(
   (res) => res,
   (error) => {
@@ -23,6 +37,9 @@ api.interceptors.response.use(
 );
 
 export const getErrorMessage = (err) => {
+  if (err?.isAdminOnly) return ADMIN_ONLY_MESSAGE;
+  if (err?.response?.status === 403 && isNonAdmin()) return ADMIN_ONLY_MESSAGE;
+
   const data = err?.response?.data;
 
   // Validation errors returned as an array

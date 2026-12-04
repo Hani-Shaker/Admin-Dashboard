@@ -2,9 +2,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import ProductForm from "../components/ProductForm";
+import { FormSkeleton } from "../components/Skeleton";
+import { ADMIN_ONLY_MESSAGE, getErrorMessage } from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import {
   getProductById,
   updateProduct,
@@ -13,6 +16,7 @@ import {
 export default function EditProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,6 +25,13 @@ export default function EditProduct() {
 
   useEffect(() => {
     const fetchProduct = async () => {
+      // Non-admin users get no product data.
+      if (!isAdmin) {
+        setError(ADMIN_ONLY_MESSAGE);
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
         setError("");
@@ -48,7 +59,7 @@ export default function EditProduct() {
     };
 
     fetchProduct();
-  }, [id]);
+  }, [id, isAdmin]);
 
   const handleUpdate = async (formData) => {
     try {
@@ -59,25 +70,13 @@ export default function EditProduct() {
       toast.success("Product updated successfully.");
       navigate("/dashboard/products");
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message ||
-          "Could not update product. Please try again."
-      );
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[300px] items-center justify-center">
-        <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <RefreshCw size={20} className="animate-spin text-indigo-600" />
-          Loading product details...
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <FormSkeleton />;
 
   if (error || !product) {
     return (

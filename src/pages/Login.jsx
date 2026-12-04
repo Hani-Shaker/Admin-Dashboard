@@ -1,95 +1,3 @@
-// import { useState } from 'react';
-// import { useForm } from 'react-hook-form';
-// import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-// import { toast } from 'react-toastify';
-// import { Mail, Lock, ShoppingBag } from 'lucide-react';
-// import { useAuth } from '../context/AuthContext';
-// import { getErrorMessage } from '../api/axios';
-
-// const features = ['Product Management', 'Order Tracking', 'Customer Insights'];
-
-// export default function Login() {
-//   const { login, token, user, loading } = useAuth();
-//   const navigate = useNavigate();
-//   const location = useLocation();
-//   const [error, setError] = useState('');
-//   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
-
-//   if (!loading && token && user?.role === 'admin') return <Navigate to="/dashboard" replace />;
-
-//   const onSubmit = async ({ email, password }) => {
-//     setError('');
-//     try {
-//       await login(email, password);
-//       toast.success('Welcome back!');
-//       navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
-//     } catch (err) {
-//       const msg = getErrorMessage(err);
-//       setError(msg);
-//       toast.error(msg);
-//     }
-//   };
-
-//   const wrap = 'flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-3 focus-within:border-cyan-400';
-//   const input = 'w-full bg-transparent text-white placeholder-slate-400 outline-none';
-
-//   return (
-//     <div className="grid min-h-screen bg-[#0B1120] text-white lg:grid-cols-2">
-//       <div className="hidden flex-col justify-center bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 p-14 lg:flex">
-//         <div className="mb-10 flex items-center gap-3 text-2xl font-bold"><ShoppingBag size={32} /> Koda Commerce</div>
-//         <h1 className="max-w-lg text-5xl font-extrabold leading-tight">Manage Your Store Like a Pro</h1>
-//         <p className="mt-6 max-w-lg text-lg text-white/90">Control products, orders, users, carts and analytics from a modern dashboard experience.</p>
-//         <ul className="mt-10 max-w-lg space-y-3">
-//           {features.map((f) => <li key={f} className="rounded-2xl bg-white/15 px-5 py-4 font-medium"> {f}</li>)}
-//         </ul>
-//       </div>
-
-//       <div className="flex items-center justify-center p-6">
-//         <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full max-w-md space-y-5">
-//           <img src="/logo.png" alt="Koda Store" className="mx-auto h-28 rounded bg-white" />
-//           <div className="text-center">
-//             <h2 className="text-3xl font-bold">Welcome Back</h2>
-//             <p className="mt-2 text-slate-400">Sign in to your admin dashboard</p>
-//           </div>
-
-//           {error && <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
-
-//           <div>
-//             <label htmlFor="email" className="mb-2 block text-sm font-semibold">Email Address</label>
-//             <div className={wrap}>
-//               <Mail size={20} className="text-slate-400" />
-//               <input id="email" type="email" autoComplete="email" placeholder="Enter your email" className={input}
-//                 {...register('email', {
-//                   required: 'Enter your email address.',
-//                   pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address.' },
-//                 })} />
-//             </div>
-//             {errors.email && <p className="mt-1 text-sm text-red-400">{errors.email.message}</p>}
-//           </div>
-
-//           <div>
-//             <label htmlFor="password" className="mb-2 block text-sm font-semibold">Password</label>
-//             <div className={wrap}>
-//               <Lock size={20} className="text-slate-400" />
-//               <input id="password" type="password" autoComplete="current-password" placeholder="Enter your password" className={input}
-//                 {...register('password', {
-//                   required: 'Enter your password.',
-//                   minLength: { value: 6, message: 'Password must be at least 6 characters.' },
-//                 })} />
-//             </div>
-//             {errors.password && <p className="mt-1 text-sm text-red-400">{errors.password.message}</p>}
-//           </div>
-
-//           <button type="submit" disabled={isSubmitting}
-//             className="w-full rounded-xl bg-cyan-500 py-3.5 font-semibold text-white transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60">
-//             {isSubmitting ? 'Signing in...' : 'Sign In'}
-//           </button>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// }
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -210,8 +118,8 @@ export default function Login() {
 
   const redirectTo = location.state?.from?.pathname || "/dashboard";
 
-  // Redirect authenticated admins
-  if (user?.role === "admin") {
+  // Redirect any authenticated user (admins get data, others get an empty dashboard)
+  if (user) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -239,22 +147,17 @@ export default function Login() {
         loggedUser = me.data.user || me.data;
       }
 
-      // Admin-only access
-      if (loggedUser?.role !== "admin") {
-        const msg =
-          "Access denied. This dashboard is for administrators only.";
-
-        setServerError(msg);
-        toast.error(msg);
-        return;
-      }
-
-      // Save user and token in AuthContext
+      // Any registered account may sign in.
+      // Non-admin users get an empty dashboard (see AuthContext / pages).
       login(loggedUser, token);
 
-      toast.success(
-        `Welcome back, ${loggedUser.username || "Admin"}!`
-      );
+      if (loggedUser?.role === "admin") {
+        toast.success(
+          `Welcome back, ${loggedUser.username || "Admin"}!`
+        );
+      } else {
+        toast.info("Signed in with limited access. Data is for admins only.");
+      }
 
       navigate(redirectTo, { replace: true });
 
@@ -288,15 +191,12 @@ export default function Login() {
         loggedUser = me.data.user || me.data;
       }
 
-      if (loggedUser?.role !== "admin") {
-        const msg = "Access denied. This dashboard is for administrators only.";
-        setServerError(msg);
-        toast.error(msg);
-        return;
-      }
-
       login(loggedUser, token);
-      toast.success(`Welcome back, ${loggedUser.username || "Admin"}!`);
+      if (loggedUser?.role === "admin") {
+        toast.success(`Welcome back, ${loggedUser.username || "Admin"}!`);
+      } else {
+        toast.info("Signed in with limited access. Data is for admins only.");
+      }
       navigate(redirectTo, { replace: true });
     } catch (err) {
       const msg =
@@ -336,7 +236,7 @@ export default function Login() {
             </div>
 
             <span className="text-2xl font-bold tracking-tight">
-              Koda Commerce
+              Seven Commerce
             </span>
           </div>
 
@@ -375,7 +275,7 @@ export default function Login() {
           </div>
 
           <p className="relative text-xs text-blue-100">
-            (c) {new Date().getFullYear()} Koda Commerce
+            (c) {new Date().getFullYear()} Seven Commerce
           </p>
 
         </aside>
@@ -396,7 +296,7 @@ export default function Login() {
               </div>
 
               <span className="text-xl font-bold text-slate-900">
-                Koda Commerce
+                Seven Commerce
               </span>
 
             </div>

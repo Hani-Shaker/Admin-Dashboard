@@ -1,6 +1,5 @@
 import { Outlet , useLocation } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-// import { LogOut } from 'lucide-react';
 
 const PAGE_TITLES = {
   dashboard: "Dashboard",
@@ -16,7 +15,6 @@ export default function DashboardLayout({
   const { pathname } = useLocation();
   const segments = pathname.split("/").filter(Boolean);
 
-  // Support /products and /dashboard/products
   const key =
     segments[0] === "dashboard" && segments[1]
       ? segments[1]
@@ -58,7 +56,6 @@ export default function DashboardLayout({
           {children ?? <Outlet />}
         </main>
         <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
-          {/* <LogOut className="h-4 w-4" /> */}
           Logout
         </button>
       </div>

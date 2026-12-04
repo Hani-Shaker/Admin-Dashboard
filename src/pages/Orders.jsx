@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import api, { getErrorMessage } from '../api/axios';
-import Spinner from '../components/Spinner';
+import { getErrorMessage } from '../api/axios';
+import { getAdminOrders, updateOrderStatus } from '../api/orders';
+import { useAuth } from '../context/AuthContext';
+import { OrdersSkeleton } from '../components/Skeleton';
+import AdminOnlyBanner from '../components/AdminOnlyBanner';
+import { money } from '../utils/format';
 import { toast } from 'react-toastify';
 import { Search, X, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 
 // --- Helpers ---
-const toList = (d, key) =>
-  Array.isArray(d) ? d : d?.[key] || d?.data?.[key] || (Array.isArray(d?.data) ? d.data : []);
 const total = (o) => Number(o.totalPrice ?? o.total ?? o.totalAmount ?? 0);
 const itemsOf = (o) => o.items || o.orderItems || o.products || [];
-const money = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' EGP';
 const date = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
 const STATUSES = {
@@ -22,6 +23,7 @@ const STATUSES = {
 };
 
 export default function Orders() {
+  const { isAdmin } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -36,16 +38,22 @@ export default function Orders() {
   const itemsPerPage = 10;
 
   const loadOrders = useCallback(async () => {
+    setError('');
+    // Non-admin users can open the page, but get no data.
+    if (!isAdmin) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
-      const res = await api.get('/orders/admin');
-      setOrders(toList(res.data, 'orders'));
+      setOrders(await getAdminOrders());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => { loadOrders(); }, [loadOrders]);
 
@@ -85,7 +93,7 @@ export default function Orders() {
     if (!isConfirmed) return;
 
     try {
-      await api.patch(`/orders/admin/${orderId}/status`, { status: newStatus });
+      await updateOrderStatus(orderId, newStatus);
       setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o)));
       
       if (selectedOrder && selectedOrder._id === orderId) {
@@ -93,16 +101,24 @@ export default function Orders() {
       }
       toast.success(`Order status updated to ${newStatus}`);
     } catch (error) {
-      toast.error("Failed to update status");
+      toast.error(getErrorMessage(error));
     }
   };
 
-  if (loading) return <div className="grid place-items-center py-24"><Spinner /></div>;
-  if (error) return <div className="text-red-500 p-6">{error}</div>;
+  if (loading) return <OrdersSkeleton />;
+  if (error) {
+    return (
+      <div role="alert" className="p-6 text-red-500">
+        <p>{error}</p>
+        <button onClick={loadOrders} className="mt-2 text-sm font-semibold underline">Try again</button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto p-4">
-      
+      {!isAdmin && <AdminOnlyBanner />}
+
       {/* Header */}
       <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200">
         <div>

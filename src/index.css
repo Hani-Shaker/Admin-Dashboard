@@ -1,12 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* ============================================================
-   THEME TOKENS - the single place that defines light & dark.
-   Use them anywhere: bg-surface, text-fg, border-line, ...
-   New components need NO `dark:` classes.
-   ============================================================ */
 @layer base {
   :root {
     --page: 248 250 252;      /* app background        */
@@ -34,7 +28,6 @@
     --soft: 30 41 59;
   }
 
-  /* every border without an explicit colour uses the subtle theme line colour */
   *, ::before, ::after { border-color: rgb(var(--line)); }
 
   body {
@@ -43,11 +36,6 @@
     color: rgb(var(--fg));
   }
 
-  /* ----------------------------------------------------------
-     SAFETY NET: any component written with plain light classes
-     (bg-white, text-slate-900, border-slate-200 ...) adapts to
-     dark mode automatically. Explicit `dark:` classes still win.
-     ---------------------------------------------------------- */
   .dark .bg-white { background-color: rgb(var(--surface)); }
   .dark .bg-slate-50 { background-color: rgb(var(--page)); }
   .dark .bg-slate-100 { background-color: rgb(var(--surface-2)); }
@@ -132,3 +120,19 @@
 .hover\:bg-surface-2:hover { background-color: rgb(var(--surface-2)); }
 .hover\:text-fg:hover { color: rgb(var(--fg)); }
 .placeholder\:text-muted::placeholder { color: rgb(var(--muted)); }
+
+
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--line)) 25%, rgb(var(--surface-2)) 50%, rgb(var(--line)) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 8px;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

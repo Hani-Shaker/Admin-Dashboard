@@ -8,7 +8,6 @@ import { addUser, updateUser } from '../api/users';
 const input =
   'w-full rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-fg placeholder:text-muted outline-none focus:border-accent';
 
-// mode: 'add' | 'edit'
 export default function UserFormModal({ mode, defaultRole = 'customer', user, onClose, onSaved }) {
   const isEdit = mode === 'edit';
   const [error, setError] = useState('');
@@ -26,7 +25,7 @@ export default function UserFormModal({ mode, defaultRole = 'customer', user, on
     setError('');
     try {
       if (isEdit) {
-        const { password, ...rest } = values; // eslint-disable-line no-unused-vars
+        const { password, ...rest } = values; 
         await updateUser(user._id || user.id, rest);
       } else {
         await addUser(values);

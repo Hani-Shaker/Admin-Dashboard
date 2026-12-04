@@ -16,7 +16,10 @@ import {
 import { toast } from "react-toastify";
 
 import { getProducts, deleteProduct } from "../api/products";
+import { getErrorMessage } from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import Pagination from "../components/Pagination";
+import { TableSkeleton } from "../components/Skeleton";
 import ConfirmModal from "../components/ConfirmModal";
 
 const formatPrice = (price) => {
@@ -32,6 +35,7 @@ const formatPrice = (price) => {
 };
 
 export default function Products() {
+  const { isAdmin } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,8 +59,18 @@ export default function Products() {
 
   const fetchProducts = useCallback(async () => {
     try {
-      setLoading(true);
       setError("");
+
+      // Non-admin users can open the page, but get no data.
+      if (!isAdmin) {
+        setProducts([]);
+        setTotalPages(1);
+        setTotalProducts(0);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
 
       const params = {
         page: currentPage,
@@ -89,7 +103,7 @@ export default function Products() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, search, category, brand, minPrice, maxPrice, sort]);
+  }, [isAdmin, currentPage, search, category, brand, minPrice, maxPrice, sort]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -123,10 +137,7 @@ export default function Products() {
         await fetchProducts();
       }
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message ||
-          "Could not delete this product."
-      );
+      toast.error(getErrorMessage(err));
     } finally {
       setDeleting(false);
     }
@@ -385,12 +396,7 @@ export default function Products() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-72 flex-col items-center justify-center gap-3">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600" />
-            <p className="text-sm font-medium text-slate-500">
-              Loading products...
-            </p>
-          </div>
+          <TableSkeleton rows={6} cols={5} />
         ) : error ? (
           <div className="flex min-h-72 flex-col items-center justify-center px-5 text-center">
             <AlertCircle size={36} className="mb-3 text-rose-500" />

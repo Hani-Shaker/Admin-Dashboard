@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -6,7 +5,7 @@ import {
   useState,
 } from "react";
 
-import api from "../api/axios";
+import api, { setSessionRole } from "../api/axios";
 
 const AuthContext = createContext(null);
 
@@ -26,7 +25,7 @@ export function AuthProvider({ children }) {
     () => !!localStorage.getItem("token")
   );
 
-  // Restore user session
+  // Restore user session (any registered user may enter; only admins get data)
   useEffect(() => {
     if (!token) {
       setLoading(false);
@@ -39,15 +38,17 @@ export function AuthProvider({ children }) {
 
         const loggedUser = pickUser(data);
 
-        if (loggedUser?.role !== "admin") {
-          throw new Error("Unauthorized");
+        if (!loggedUser || typeof loggedUser !== "object") {
+          throw new Error("Invalid session");
         }
 
+        setSessionRole(loggedUser.role);
         setUser(loggedUser);
       } catch (error) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
+        setSessionRole(null);
         setToken(null);
         setUser(null);
       } finally {
@@ -63,6 +64,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("token", newToken);
     localStorage.setItem("user", JSON.stringify(loggedUser));
 
+    setSessionRole(loggedUser?.role);
     setToken(newToken);
     setUser(loggedUser);
   };
@@ -72,6 +74,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
+    setSessionRole(null);
     setToken(null);
     setUser(null);
   };

@@ -1,10 +1,15 @@
 
 import { useEffect, useState } from 'react';
 import { getAdminCarts } from '../api/adminCartApi';
+import { getErrorMessage } from '../api/axios';
+import { useAuth } from '../context/AuthContext';
+import AdminOnlyBanner from '../components/AdminOnlyBanner';
+import { money } from '../utils/format';
 import './AdminCarts.css';
 import { AlertTriangle, ShoppingCart, Package, DollarSign } from 'lucide-react';
 
 export default function AdminCarts() {
+  const { isAdmin } = useAuth();
   const [carts, setCarts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -14,7 +19,7 @@ export default function AdminCarts() {
   const [totalCarts, setTotalCarts] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Calculate statistics
+  
   const totalItems = carts.reduce(
     (total, cart) => total + (cart.itemCount || 0),
     0
@@ -25,29 +30,39 @@ export default function AdminCarts() {
     0
   );
 
-  // Fetch carts from API
   useEffect(() => {
     const fetchCarts = async () => {
-      setLoading(true);
       setError('');
 
+      // Non-admin users can open the page, but get no data.
+      if (!isAdmin) {
+        setCarts([]);
+        setTotalCarts(0);
+        setTotalPages(1);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
       try {
+        // Real data: GET /orders/admin/carts?page=N
         const data = await getAdminCarts(currentPage);
 
         setCarts(data.carts || []);
         setTotalCarts(data.total || 0);
         setTotalPages(data.totalPages || 1);
       } catch (err) {
-        setError('Failed to load carts');
+        setError(getErrorMessage(err) || 'Failed to load carts');
       } finally {
         setLoading(false);
       }
     };
 
     fetchCarts();
-  }, [currentPage, retryCount]);
+  }, [currentPage, retryCount, isAdmin]);
 
-  // Loading State
+  
   if (loading) {
     return (
       <div className="carts-page">
@@ -82,7 +97,7 @@ export default function AdminCarts() {
     );
   }
 
-  // Error State
+ 
   if (error) {
     return (
       <div className="carts-page">
@@ -104,16 +119,13 @@ export default function AdminCarts() {
       </div>
     );
   }
-
-  // Main Page
   return (
     <div className="carts-page">
+      {!isAdmin && <AdminOnlyBanner className="mb-4" />}
       <div className="carts-header">
         <h1>Carts</h1>
         <p>Manage and monitor customer shopping carts</p>
       </div>
-
-      {/* Statistics Cards */}
       <div className="carts-stats">
         <div className="carts-stat-card">
           <div className="stat-top">
@@ -142,17 +154,11 @@ export default function AdminCarts() {
           </div>
 
           <p className="carts-stat-label">Total Cart Value</p>
-          <h2 className="carts-stat-number">
-            $
-            {totalValue.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            })}
-          </h2>
+          <h2 className="carts-stat-number">{money(totalValue)}</h2>
         </div>
       </div>
 
-      {/* Carts Table */}
+     
       <div className="carts-table-card">
         <div className="carts-table-header">
           <h2>All Carts</h2>
@@ -216,7 +222,7 @@ export default function AdminCarts() {
 
                     <td>
                       <span className="cart-subtotal">
-                        ${Number(cart.subtotal || 0).toFixed(2)}
+                        {money(cart.subtotal)}
                       </span>
                     </td>
 
@@ -245,12 +251,11 @@ export default function AdminCarts() {
           </table>
         </div>
 
-        {/* Table Footer */}
         <div className="carts-table-footer">
           Showing {carts.length} of {totalCarts} carts
         </div>
 
-        {/* Pagination */}
+        
         <div className="carts-pagination">
           <button
             className="page-arrow"
@@ -317,8 +322,8 @@ export default function AdminCarts() {
 
               <h3>Products</h3>
 
-              {(selectedCart.items || []).map((item) => (
-                <div className="modal-product" key={item._id}>
+              {(selectedCart.items || []).map((item, idx) => (
+                <div className="modal-product" key={item._id || idx}>
                   <img src={item.image} alt={item.name} />
 
                   <div className="modal-product-info">
@@ -327,20 +332,14 @@ export default function AdminCarts() {
                   </div>
 
                   <strong>
-                    $
-                    {(
-                      Number(item.price || 0) *
-                      Number(item.quantity || 0)
-                    ).toFixed(2)}
+                    {money(Number(item.price || 0) * Number(item.quantity || 0))}
                   </strong>
                 </div>
               ))}
 
               <div className="modal-total">
                 <span>Subtotal</span>
-                <strong>
-                  ${Number(selectedCart.subtotal || 0).toFixed(2)}
-                </strong>
+                <strong>{money(selectedCart.subtotal)}</strong>
               </div>
             </div>
           </div>

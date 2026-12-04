@@ -7,10 +7,12 @@ import {
 import { getErrorMessage } from '../api/axios';
 import { deleteUser, getUsers, updateUser } from '../api/users';
 import { useAuth } from '../context/AuthContext';
-import Spinner from '../components/Spinner';
+import AdminOnlyBanner from '../components/AdminOnlyBanner';
+import { TableSkeleton } from '../components/Skeleton';
 import Pagination from '../components/Pagination';
 import ConfirmModal from '../components/ConfirmModal';
-import UserFormModal from '../components/UserFormModal';
+import EditUserModal from '../components/EditUserModal';
+import AddUserPanel from '../components/AddUserPanel';
 
 const PAGE_SIZE = 8;
 const idOf = (u) => u._id || u.id;
@@ -23,20 +25,25 @@ const card = 'rounded-3xl border border-line bg-surface';
 const actionBtn = 'grid h-10 w-12 place-items-center rounded-xl text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function Users() {
-  const { user: me } = useAuth();
+  const { user: me, isAdmin: meIsAdmin } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [modal, setModal] = useState(null);     // { mode, role?, user? }
+  const [addOpen, setAddOpen] = useState(false);
+  const [editing, setEditing] = useState(null);  // user being edited
   const [confirm, setConfirm] = useState(null); // { type: 'delete' | 'role', user }
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (spinner = true) => {
     if (spinner) setLoading(true);
     setError('');
+    if (!meIsAdmin) {
+      setUsers([]);
+      setLoading(false);
+      return;
+    }
     try {
       setUsers(await getUsers());
     } catch (err) {
@@ -44,7 +51,7 @@ export default function Users() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [meIsAdmin]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { setPage(1); }, [search]);
 
@@ -90,6 +97,7 @@ export default function Users() {
 
   return (
     <div className="space-y-6">
+      {!meIsAdmin && <AdminOnlyBanner />}
       {/* Header */}
       <section className={`${card} flex flex-wrap items-center justify-between gap-4 p-6 sm:px-8`}>
         <div>
@@ -106,25 +114,16 @@ export default function Users() {
               className="w-full rounded-xl border border-line bg-surface-2 py-3.5 pl-12 pr-4 text-fg placeholder:text-muted outline-none focus:border-accent"
             />
           </div>
-          <div className="relative">
-            <button onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3.5 font-semibold text-accent-fg hover:opacity-90">
-              <UserPlus size={20} /> Add User <ChevronDown size={16} />
-            </button>
-            {menuOpen && (
-              <>
-                <button aria-label="Close menu" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-xl">
-                  {[['admin', 'Add Admin'], ['customer', 'Add Customer']].map(([role, label]) => (
-                    <button key={role} onClick={() => { setMenuOpen(false); setModal({ mode: 'add', role }); }}
-                      className="block w-full px-4 py-2.5 text-left text-sm text-fg hover:bg-surface-2">{label}</button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <button onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen}
+            className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3.5 font-semibold text-accent-fg hover:opacity-90">
+            <UserPlus size={20} /> Add User <ChevronDown size={16} className={`transition-transform ${addOpen ? 'rotate-180' : ''}`} />
+          </button>
         </div>
       </section>
+
+      {addOpen && (
+        <AddUserPanel onClose={() => setAddOpen(false)} onSaved={() => { setAddOpen(false); load(false); }} />
+      )}
 
       {/* Stats */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -142,7 +141,7 @@ export default function Users() {
       {/* Table */}
       <section className={`${card} overflow-hidden`}>
         {loading ? (
-          <div className="grid place-items-center py-24"><Spinner /></div>
+          <TableSkeleton rows={6} cols={4} />
         ) : error ? (
           <div role="alert" className="p-8 text-center text-red-500">
             <p>{error}</p>
@@ -186,7 +185,7 @@ export default function Users() {
                     <td className="px-6 py-4">
                       <div className="flex gap-3">
                         <button aria-label="Edit user" title="Edit" className={`${actionBtn} bg-blue-500`}
-                          onClick={() => setModal({ mode: 'edit', user: u })}><Pencil size={18} /></button>
+                          onClick={() => setEditing(u)}><Pencil size={18} /></button>
                         <button aria-label="Change role" title={isAdmin(u) ? 'Remove admin' : 'Make admin'}
                           className={`${actionBtn} bg-emerald-500`} disabled={isMe(u)}
                           onClick={() => setConfirm({ type: 'role', user: u })}>
@@ -205,9 +204,9 @@ export default function Users() {
         {!loading && !error && <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />}
       </section>
 
-      {modal && (
-        <UserFormModal mode={modal.mode} defaultRole={modal.role} user={modal.user}
-          onClose={() => setModal(null)} onSaved={() => { setModal(null); load(false); }} />
+      {editing && (
+        <EditUserModal user={editing} onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); load(false); }} />
       )}
 
       <ConfirmModal

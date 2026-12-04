@@ -1,7 +1,4 @@
 
-/* =========================
-   Page
-========================= */
 
 .carts-page {
   padding: 8px;
@@ -24,9 +21,6 @@
   font-size: 14px;
 }
 
-/* =========================
-   Statistics Cards
-========================= */
 
 .carts-stats {
   display: grid;
@@ -99,10 +93,6 @@
   margin-top: 10px;
 }
 
-/* =========================
-   Table Container
-========================= */
-
 .carts-table-card {
   background: rgb(var(--surface));
   border: 1px solid rgb(var(--line));
@@ -127,10 +117,6 @@
   font-size: 13px;
   color: rgb(var(--muted));
 }
-
-/* =========================
-   Table
-========================= */
 
 .carts-table-wrapper {
   overflow-x: auto;
@@ -173,9 +159,6 @@
   box-shadow: inset 3px 0 #7888c9;
 }
 
-/* =========================
-   Cart ID
-========================= */
 
 .cart-id {
   background: #f0f2fa;
@@ -186,9 +169,6 @@
   font-weight: 600;
 }
 
-/* =========================
-   Customer
-========================= */
 
 .cart-customer-info {
   display: flex;
@@ -225,9 +205,6 @@
   font-weight: 700;
 }
 
-/* =========================
-   Products
-========================= */
 
 .cart-products {
   display: flex;
@@ -266,9 +243,6 @@
   margin-top: 4px;
 }
 
-/* =========================
-   Items & Price
-========================= */
 
 .cart-item-count {
   display: inline-block;
@@ -284,10 +258,6 @@
   font-weight: 700;
   white-space: nowrap;
 }
-
-/* =========================
-   View Details Button
-========================= */
 
 .view-details-btn {
   border: none;
@@ -309,10 +279,6 @@
   box-shadow: 0 4px 10px rgba(101, 117, 186, 0.2);
 }
 
-/* =========================
-   Table Footer
-========================= */
-
 .carts-table-footer {
   padding: 16px 24px;
   border-top: 1px solid rgb(var(--line));
@@ -326,9 +292,6 @@
   color: rgb(var(--muted));
 }
 
-/* =========================
-   Pagination
-========================= */
 
 .carts-pagination {
   display: flex;
@@ -374,10 +337,6 @@
   font-weight: 600;
   color: rgb(var(--fg-soft));
 }
-
-/* =========================
-   Cart Details Modal
-========================= */
 
 .cart-modal-overlay {
   position: fixed;
@@ -521,10 +480,6 @@
   font-size: 15px;
 }
 
-/* =========================
-   Animations
-========================= */
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -546,10 +501,6 @@
     transform: translateY(0);
   }
 }
-
-/* =========================
-   Responsive Design
-========================= */
 
 @media (max-width: 768px) {
   .carts-stats {
@@ -609,33 +560,6 @@
     gap: 14px;
   }
 }
-/* =========================
-   Skeleton Loading
-========================= */
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    rgb(var(--line)) 25%,
-    #f8f9fc 50%,
-    rgb(var(--line)) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-  border-radius: 8px;
-}
-
-@keyframes skeleton-loading {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-/* Skeleton Cards */
 
 .skeleton-card {
   pointer-events: none;
@@ -659,7 +583,6 @@
   height: 28px;
 }
 
-/* Skeleton Table */
 
 .skeleton-table {
   padding: 20px;
@@ -683,7 +606,6 @@
   border-bottom: none;
 }
 
-/* Responsive */
 
 @media (max-width: 600px) {
   .skeleton-row {
@@ -694,9 +616,6 @@
     width: 100%;
   }
 }
-/* =========================
-   Error State
-========================= */
 
 .carts-error {
   min-height: 350px;

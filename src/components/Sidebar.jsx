@@ -23,7 +23,7 @@ export default function Sidebar({ open, onClose }) {
         <div className="flex items-center gap-3 border-b border-line px-6 py-5">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-fg"><Store size={22} /></div>
           <div className="flex-1">
-            <p className="font-bold leading-tight text-fg">KODA STORE</p>
+            <p className="font-bold leading-tight text-fg">SEVEN STORE</p>
             <p className="text-xs text-muted">Admin Panel</p>
           </div>
           <button onClick={onClose} aria-label="Close menu" className="text-muted lg:hidden"><X size={20} /></button>
@@ -48,7 +48,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <p className="border-t border-line px-6 py-4 text-xs text-muted">(c) 2026 KODA Store</p>
+        <p className="border-t border-line px-6 py-4 text-xs text-muted">(c) 2026 Seven Store</p>
       </aside>
     </>
   );
