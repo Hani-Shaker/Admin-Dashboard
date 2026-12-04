@@ -104,66 +104,91 @@ export default function Dashboard() {
         <StatCard label="Users" value={s.customers} hint="Registered customers" icon={Users} tone="slate" />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-5">
-
-        {/* ========================================================= */}
-        {/* YOUR TASK: TOP PRODUCTS TABLE STARTS HERE                 */}
-        {/* ========================================================= */}
-        <section className={`${card} xl:col-span-5`}>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Top Products</h2>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
-              Top 5
+      {/* ========================================================= */}
+      {/* ORDER STATUS & TOP PRODUCTS (Light Mode)                  */}
+      {/* ========================================================= */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        
+        {/* --- LEFT COLUMN: ORDER STATUS --- */}
+        <section className={card}>
+          <div className="mb-6 flex items-start justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-600 mb-1">
+                Order Status
+              </p>
+              <h2 className="text-xl font-bold text-slate-800">Live fulfillment breakdown</h2>
+            </div>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 border border-emerald-200">
+              Updated from API
             </span>
           </div>
 
-          {s.top.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-              No products sold yet.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Product</th>
-                    <th className="px-4 py-3 font-semibold text-center">Quantity Sold</th>
-                    <th className="px-4 py-3 font-semibold text-right">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {s.top.map((product, index) => (
-                    <tr key={index} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          {product.img ? (
-                            <img src={product.img} alt={product.name} className="h-10 w-10 rounded-md object-cover border border-slate-200" />
-                          ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-400">
-                              <Package size={16} />
-                            </div>
-                          )}
-                          <span className="font-medium text-slate-800">{product.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-center font-medium">
-                        {product.units}
-                      </td>
-                      <td className="px-4 py-3 text-right font-semibold text-emerald-600">
-                        {money(product.revenue)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {[
+              { key: 'pending', label: 'PENDING', color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' },
+              { key: 'processing', label: 'PROCESSING', color: 'text-sky-600', bg: 'bg-sky-50', border: 'border-sky-200' },
+              { key: 'confirmed', label: 'CONFIRMED', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
+              { key: 'shipped', label: 'SHIPPED', color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-200' },
+              { key: 'delivered', label: 'DELIVERED', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' },
+              { key: 'cancelled', label: 'CANCELLED', color: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-200' },
+            ].map((status) => (
+              <div 
+                key={status.key} 
+                className={`rounded-2xl border ${status.border} ${status.bg} p-4 flex flex-col justify-center transition-transform hover:scale-[1.02]`}
+              >
+                <p className={`text-[10px] font-bold tracking-widest uppercase mb-2 ${status.color}`}>
+                  {status.label}
+                </p>
+                <p className={`text-4xl font-bold ${status.color}`}>
+                  {s.byStatus[status.key] || 0}
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
-        {/* ========================================================= */}
-        {/* YOUR TASK: TOP PRODUCTS TABLE ENDS HERE                   */}
-        {/* ========================================================= */}
+
+        {/* --- RIGHT COLUMN: TOP PRODUCTS --- */}
+        <section className={card}>
+          <div className="mb-6">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-600 mb-1">
+              Top Products
+            </p>
+            <h2 className="text-xl font-bold text-slate-800">Best sellers</h2>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {s.top.map((product, index) => (
+              <div 
+                key={index} 
+                className="flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 transition-colors hover:bg-slate-100"
+              >
+                {/* Image */}
+                <div className="h-12 w-12 shrink-0 rounded-lg bg-white overflow-hidden flex items-center justify-center border border-slate-200">
+                  {product.img ? (
+                    <img src={product.img} alt={product.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <Package size={20} className="text-slate-400" />
+                  )}
+                </div>
+                
+                {/* Info */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-slate-800 text-sm">{product.name}</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {product.units} units sold • <span className="text-slate-800 font-medium">{money(product.revenue)}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+            
+            {s.top.length === 0 && (
+              <p className="text-center text-sm text-slate-500 py-4">No products sold yet.</p>
+            )}
+          </div>
+        </section>
 
       </div>
+      {/* ========================================================= */}
 
       <section className={card}>
         <div className="flex items-center justify-between">
