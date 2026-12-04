@@ -1,20 +1,42 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ShoppingBag, Clock, DollarSign, ShoppingCart, Package, Users } from 'lucide-react';
-import api, { getErrorMessage } from '../api/axios';
-import StatCard from '../components/StatCard';
-import Spinner from '../components/Spinner';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ShoppingBag,
+  Clock,
+  DollarSign,
+  ShoppingCart,
+  Package,
+  Users,
+} from "lucide-react";
+import api, { getErrorMessage } from "../api/axios";
+import StatCard from "../components/StatCard";
+import Spinner from "../components/Spinner";
 
-// Tolerate different response shapes: [..] / { key: [..] } / { data: [..] }
+
 const toList = (d, key) =>
-  Array.isArray(d) ? d : d?.[key] || d?.data?.[key] || (Array.isArray(d?.data) ? d.data : []);
+  Array.isArray(d)
+    ? d
+    : d?.[key] || d?.data?.[key] || (Array.isArray(d?.data) ? d.data : []);
 const total = (o) => Number(o.totalPrice ?? o.total ?? o.totalAmount ?? 0);
 const itemsOf = (o) => o.items || o.orderItems || o.products || [];
-const itemName = (i) => i.product?.name || i.name || 'Product';
-const itemImg = (i) => i.product?.images?.[0]?.url || i.product?.images?.[0] || i.product?.image || i.image;
+const itemName = (i) => i.product?.name || i.name || "Product";
+const itemImg = (i) =>
+  i.product?.images?.[0]?.url ||
+  i.product?.images?.[0] ||
+  i.product?.image ||
+  i.image;
 const itemQty = (i) => Number(i.quantity ?? i.qty ?? 1);
-const itemPrice = (i) => Number(i.price ?? i.product?.discountPrice ?? i.product?.price ?? 0);
-const money = (n) => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const date = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+const itemPrice = (i) =>
+  Number(i.price ?? i.product?.discountPrice ?? i.product?.price ?? 0);
+const money = (n) =>
+  Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
+const date = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
 
 const STATUSES = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
@@ -29,59 +51,82 @@ export default function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
-      const [o, u] = await Promise.all([api.get('/orders/admin'), api.get('/users/all')]);
-      setOrders(toList(o.data, 'orders'));
-      setUsers(toList(u.data, 'users'));
+      const [o, u] = await Promise.all([
+        api.get("/orders/admin"),
+        api.get("/users/all"),
+      ]);
+      setOrders(toList(o.data, "orders"));
+      setUsers(toList(u.data, "users"));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const s = useMemo(() => {
-    const valid = orders.filter((o) => o.status !== 'cancelled');
+    const valid = orders.filter((o) => o.status !== "cancelled");
     const now = new Date();
     const thisMonth = valid.filter((o) => {
       const d = new Date(o.createdAt);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      return (
+        d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+      );
     });
-    const byStatus = Object.fromEntries(Object.keys(STATUSES).map((k) => [k, 0]));
-    orders.forEach((o) => { if (o.status in byStatus) byStatus[o.status] += 1; });
+    const byStatus = Object.fromEntries(
+      Object.keys(STATUSES).map((k) => [k, 0]),
+    );
+    orders.forEach((o) => {
+      if (o.status in byStatus) byStatus[o.status] += 1;
+    });
 
     const prod = {};
-    valid.forEach((o) => itemsOf(o).forEach((i) => {
-      const k = itemName(i);
-      prod[k] ||= { name: k, img: itemImg(i), units: 0, revenue: 0 };
-      prod[k].units += itemQty(i);
-      prod[k].revenue += itemQty(i) * itemPrice(i);
-    }));
-    const top = Object.values(prod).sort((a, b) => b.units - a.units).slice(0, 5);
+    valid.forEach((o) =>
+      itemsOf(o).forEach((i) => {
+        const k = itemName(i);
+        prod[k] ||= { name: k, img: itemImg(i), units: 0, revenue: 0 };
+        prod[k].units += itemQty(i);
+        prod[k].revenue += itemQty(i) * itemPrice(i);
+      }),
+    );
+    const top = Object.values(prod)
+      .sort((a, b) => b.units - a.units)
+      .slice(0, 5);
 
     return {
       count: orders.length,
       revenue: valid.reduce((t, o) => t + total(o), 0),
       month: thisMonth.reduce((t, o) => t + total(o), 0),
-      byStatus, top,
-      customers: users.filter((u) => u.role !== 'admin').length,
+      byStatus,
+      top,
+      customers: users.filter((u) => u.role !== "admin").length,
       recent: orders.slice(0, 5),
     };
   }, [orders, users]);
 
-  if (loading) return <div className="grid place-items-center py-24"><Spinner /></div>;
+  if (loading)
+    return (
+      <div className="grid place-items-center py-24">
+        <Spinner />
+      </div>
+    );
 
   if (error) {
     return (
       <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
         <p>{error}</p>
-        <button onClick={load} className="mt-2 text-sm font-semibold underline">Try again</button>
+        <button onClick={load} className="mt-2 text-sm font-semibold underline">
+          Try again
+        </button>
       </div>
     );
   }
@@ -96,12 +141,48 @@ export default function Dashboard() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Total Orders" value={s.count} hint="All orders received" icon={ShoppingBag} tone="emerald" />
-        <StatCard label="Pending Orders" value={s.byStatus.pending} hint="Awaiting action" icon={Clock} tone="amber" />
-        <StatCard label="Revenue" value={money(s.revenue)} hint="Excluding cancelled orders" icon={DollarSign} tone="rose" />
-        <StatCard label="This Month" value={money(s.month)} hint="Sales this month" icon={ShoppingCart} tone="sky" />
-        <StatCard label="Top Product" value={s.top[0]?.name || '—'} hint={s.top[0] ? `${s.top[0].units} units sold` : 'No sales yet'} icon={Package} tone="indigo" />
-        <StatCard label="Users" value={s.customers} hint="Registered customers" icon={Users} tone="slate" />
+        <StatCard
+          label="Total Orders"
+          value={s.count}
+          hint="All orders received"
+          icon={ShoppingBag}
+          tone="emerald"
+        />
+        <StatCard
+          label="Pending Orders"
+          value={s.byStatus.pending}
+          hint="Awaiting action"
+          icon={Clock}
+          tone="amber"
+        />
+        <StatCard
+          label="Revenue"
+          value={money(s.revenue)}
+          hint="Excluding cancelled orders"
+          icon={DollarSign}
+          tone="rose"
+        />
+        <StatCard
+          label="This Month"
+          value={money(s.month)}
+          hint="Sales this month"
+          icon={ShoppingCart}
+          tone="sky"
+        />
+        <StatCard
+          label="Top Product"
+          value={s.top[0]?.name || "—"}
+          hint={s.top[0] ? `${s.top[0].units} units sold` : "No sales yet"}
+          icon={Package}
+          tone="indigo"
+        />
+        <StatCard
+          label="Users"
+          value={s.customers}
+          hint="Registered customers"
+          icon={Users}
+          tone="slate"
+        />
       </section>
 
       {/* ========================================================= */}
@@ -187,6 +268,56 @@ export default function Dashboard() {
           </div>
         </section>
 
+        {/* --- RIGHT COLUMN: TOP PRODUCTS --- */}
+        <section className={card}>
+          <div className="mb-6">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-600 mb-1">
+              Top Products
+            </p>
+            <h2 className="text-xl font-bold text-slate-800">Best sellers</h2>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {s.top.map((product, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 transition-colors hover:bg-slate-100"
+              >
+                {/* Image */}
+                <div className="h-12 w-12 shrink-0 rounded-lg bg-white overflow-hidden flex items-center justify-center border border-slate-200">
+                  {product.img ? (
+                    <img
+                      src={product.img}
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <Package size={20} className="text-slate-400" />
+                  )}
+                </div>
+
+                {/* Info */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-slate-800 text-sm">
+                    {product.name}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {product.units} units sold •{" "}
+                    <span className="text-slate-800 font-medium">
+                      {money(product.revenue)}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {s.top.length === 0 && (
+              <p className="text-center text-sm text-slate-500 py-4">
+                No products sold yet.
+              </p>
+            )}
+          </div>
+        </section>
       </div>
       {/* ========================================================= */}
 
