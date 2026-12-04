@@ -11,7 +11,8 @@ import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
 import ComingSoon from "./pages/ComingSoon";
 
-import Orders from './pages/Orders'; 
+// import Orders from './pages/Orders'; 
+import AdminOrders from './pages/AdminOrders'; 
 import AdminCarts from './pages/AdminCarts';
 
 
@@ -35,7 +36,8 @@ export default function App() {
           <Route path="settings" element={<ComingSoon title="Settings" />} />
           
           {/* 👈 Replaced ComingSoon with your Orders component */}
-          <Route path="orders" element={<Orders />} /> 
+          {/* <Route path="orders" element={<Orders />} />  */}
+          <Route path="orders" element={<AdminOrders />} /> 
           
           <Route path="users" element={<ComingSoon title="Users" />} />
           <Route path="carts" element={<AdminCarts />} />
