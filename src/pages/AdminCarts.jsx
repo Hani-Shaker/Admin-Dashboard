@@ -13,7 +13,7 @@ export default function AdminCarts() {
   const [totalCarts, setTotalCarts] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Calculate statistics
+  
   const totalItems = carts.reduce(
     (total, cart) => total + (cart.itemCount || 0),
     0
@@ -24,7 +24,6 @@ export default function AdminCarts() {
     0
   );
 
-  // Fetch carts from API
   useEffect(() => {
     const fetchCarts = async () => {
       setLoading(true);
@@ -46,7 +45,7 @@ export default function AdminCarts() {
     fetchCarts();
   }, [currentPage, retryCount]);
 
-  // Loading State
+  
   if (loading) {
     return (
       <div className="carts-page">
@@ -81,7 +80,7 @@ export default function AdminCarts() {
     );
   }
 
-  // Error State
+ 
   if (error) {
     return (
       <div className="carts-page">
@@ -103,16 +102,12 @@ export default function AdminCarts() {
       </div>
     );
   }
-
-  // Main Page
   return (
     <div className="carts-page">
       <div className="carts-header">
         <h1>Carts</h1>
         <p>Manage and monitor customer shopping carts</p>
       </div>
-
-      {/* Statistics Cards */}
       <div className="carts-stats">
         <div className="carts-stat-card">
           <div className="stat-top">
@@ -151,7 +146,7 @@ export default function AdminCarts() {
         </div>
       </div>
 
-      {/* Carts Table */}
+     
       <div className="carts-table-card">
         <div className="carts-table-header">
           <h2>All Carts</h2>
@@ -244,12 +239,11 @@ export default function AdminCarts() {
           </table>
         </div>
 
-        {/* Table Footer */}
         <div className="carts-table-footer">
           Showing {carts.length} of {totalCarts} carts
         </div>
 
-        {/* Pagination */}
+        
         <div className="carts-pagination">
           <button
             className="page-arrow"
