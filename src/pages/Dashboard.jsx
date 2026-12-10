@@ -15,6 +15,7 @@ import { money } from "../utils/format";
 import StatCard from "../components/StatCard";
 import { DashboardSkeleton } from "../components/Skeleton";
 import AdminOnlyBanner from "../components/AdminOnlyBanner";
+import ErrorState from "../components/ErrorState"; // 👈 Imported ErrorState
 
 const total = (o) => Number(o.totalPrice ?? o.total ?? o.totalAmount ?? 0);
 const itemsOf = (o) => o.items || o.orderItems || o.products || [];
@@ -117,16 +118,8 @@ export default function Dashboard() {
 
   if (loading) return <DashboardSkeleton />;
 
-  if (error) {
-    return (
-      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-        <p>{error}</p>
-        <button onClick={load} className="mt-2 text-sm font-semibold underline">
-          Try again
-        </button>
-      </div>
-    );
-  }
+  // Replaced with ErrorState
+  if (error) return <ErrorState message={error} onRetry={load} />;
 
   const card = 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800';
 
@@ -191,21 +184,21 @@ export default function Dashboard() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-600 mb-1">
                 Order Status
               </p>
-              <h2 className="text-xl font-bold text-slate-800">Live fulfillment breakdown</h2>
+              <h2 className="text-xl font-bold text-slate-800 dark:text-white">Live fulfillment breakdown</h2>
             </div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 border border-emerald-200">
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
               Updated from API
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {[
-              { key: 'pending', label: 'PENDING', color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' },
-              { key: 'processing', label: 'PROCESSING', color: 'text-sky-600', bg: 'bg-sky-50', border: 'border-sky-200' },
-              { key: 'confirmed', label: 'CONFIRMED', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
-              { key: 'shipped', label: 'SHIPPED', color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-200' },
-              { key: 'delivered', label: 'DELIVERED', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' },
-              { key: 'cancelled', label: 'CANCELLED', color: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-200' },
+              { key: 'pending', label: 'PENDING', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/10', border: 'border-amber-200 dark:border-amber-500/20' },
+              { key: 'processing', label: 'PROCESSING', color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50 dark:bg-sky-500/10', border: 'border-sky-200 dark:border-sky-500/20' },
+              { key: 'confirmed', label: 'CONFIRMED', color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/10', border: 'border-blue-200 dark:border-blue-500/20' },
+              { key: 'shipped', label: 'SHIPPED', color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-500/10', border: 'border-indigo-200 dark:border-indigo-500/20' },
+              { key: 'delivered', label: 'DELIVERED', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200 dark:border-emerald-500/20' },
+              { key: 'cancelled', label: 'CANCELLED', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-500/10', border: 'border-rose-200 dark:border-rose-500/20' },
             ].map((status) => (
               <div 
                 key={status.key} 
@@ -227,17 +220,16 @@ export default function Dashboard() {
             <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-600 mb-1">
               Top Products
             </p>
-            <h2 className="text-xl font-bold text-slate-800">Best sellers</h2>
+            <h2 className="text-xl font-bold text-slate-800 dark:text-white">Best sellers</h2>
           </div>
 
           <div className="flex flex-col gap-3">
             {s.top.map((product, index) => (
               <div 
                 key={index} 
-                className="flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 transition-colors hover:bg-slate-100"
+                className="flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-700"
               >
-                {/* Image */}
-                <div className="h-12 w-12 shrink-0 rounded-lg bg-white overflow-hidden flex items-center justify-center border border-slate-200">
+                <div className="h-12 w-12 shrink-0 rounded-lg bg-white overflow-hidden flex items-center justify-center border border-slate-200 dark:border-slate-600 dark:bg-slate-700">
                   {product.img ? (
                     <img src={product.img} alt={product.name} className="h-full w-full object-cover" />
                   ) : (
@@ -245,18 +237,17 @@ export default function Dashboard() {
                   )}
                 </div>
                 
-                {/* Info */}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-800 text-sm">{product.name}</p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {product.units} units sold • <span className="text-slate-800 font-medium">{money(product.revenue)}</span>
+                  <p className="truncate font-semibold text-slate-800 text-sm dark:text-slate-200">{product.name}</p>
+                  <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">
+                    {product.units} units sold • <span className="text-slate-800 font-medium dark:text-slate-200">{money(product.revenue)}</span>
                   </p>
                 </div>
               </div>
             ))}
             
             {s.top.length === 0 && (
-              <p className="text-center text-sm text-slate-500 py-4">No products sold yet.</p>
+              <p className="text-center text-sm text-slate-500 py-4 dark:text-slate-400">No products sold yet.</p>
             )}
           </div>
         </section>
@@ -265,7 +256,7 @@ export default function Dashboard() {
 
       <section className={card}>
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Recent orders</h2>
+          <h2 className="text-lg font-semibold dark:text-white">Recent orders</h2>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 dark:bg-slate-700 dark:text-slate-300">{s.recent.length} orders</span>
         </div>
         {s.recent.length === 0 ? (
@@ -275,7 +266,7 @@ export default function Dashboard() {
             {s.recent.map((o) => (
               <li key={o._id || o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-700">
                 <div className="min-w-0">
-                  <p className="font-semibold">{o.user?.username || o.user?.name || 'Customer'}</p>
+                  <p className="font-semibold dark:text-slate-200">{o.user?.username || o.user?.name || 'Customer'}</p>
                   <p className="truncate text-sm text-slate-500 dark:text-slate-400">
                     {itemsOf(o).map(itemName).join(', ') || 'Order'} - {date(o.createdAt)}
                   </p>

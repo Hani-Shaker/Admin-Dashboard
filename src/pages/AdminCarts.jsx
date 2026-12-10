@@ -1,12 +1,12 @@
-
 import { useEffect, useState } from 'react';
 import { getAdminCarts } from '../api/adminCartApi';
 import { getErrorMessage } from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import AdminOnlyBanner from '../components/AdminOnlyBanner';
+import ErrorState from '../components/ErrorState'; // Imported ErrorState
 import { money } from '../utils/format';
 import './AdminCarts.css';
-import { AlertTriangle, ShoppingCart, Package, DollarSign } from 'lucide-react';
+import { ShoppingCart, Package, DollarSign } from 'lucide-react'; // Removed AlertTriangle
 
 export default function AdminCarts() {
   const { isAdmin } = useAuth();
@@ -101,21 +101,11 @@ export default function AdminCarts() {
   if (error) {
     return (
       <div className="carts-page">
-        <div className="carts-error">
-          <div className="error-icon"><AlertTriangle size={28} /></div>
-
-          <h2>Something went wrong!</h2>
-
-          <p>{error}</p>
-
-          <button
-            className="retry-btn"
-            onClick={() => setRetryCount((prev) => prev + 1)}
-            disabled={loading}
-          >
-            Try Again
-          </button>
-        </div>
+        {/* Replaced with ErrorState */}
+        <ErrorState 
+          message={error} 
+          onRetry={() => setRetryCount((prev) => prev + 1)} 
+        />
       </div>
     );
   }

@@ -4,6 +4,7 @@ import { getAdminOrders, updateOrderStatus } from '../api/orders';
 import { useAuth } from '../context/AuthContext';
 import { OrdersSkeleton } from '../components/Skeleton';
 import AdminOnlyBanner from '../components/AdminOnlyBanner';
+import ErrorState from '../components/ErrorState'; // Imported ErrorState
 import { money } from '../utils/format';
 import { toast } from 'react-toastify';
 import { Search, X, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -106,14 +107,9 @@ export default function Orders() {
   };
 
   if (loading) return <OrdersSkeleton />;
-  if (error) {
-    return (
-      <div role="alert" className="p-6 text-red-500">
-        <p>{error}</p>
-        <button onClick={loadOrders} className="mt-2 text-sm font-semibold underline">Try again</button>
-      </div>
-    );
-  }
+  
+  // Replaced with ErrorState
+  if (error) return <ErrorState message={error} onRetry={loadOrders} />;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto p-4">

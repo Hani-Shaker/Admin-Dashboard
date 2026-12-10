@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -10,9 +9,8 @@ import {
   Trash2,
   SlidersHorizontal,
   X,
-  AlertCircle,
   Image as ImageIcon,
-} from "lucide-react";
+} from "lucide-react"; // Removed AlertCircle
 import { toast } from "react-toastify";
 
 import { getProducts, deleteProduct } from "../api/products";
@@ -21,12 +19,11 @@ import { useAuth } from "../context/AuthContext";
 import Pagination from "../components/Pagination";
 import { TableSkeleton } from "../components/Skeleton";
 import ConfirmModal from "../components/ConfirmModal";
+import ErrorState from "../components/ErrorState"; // Imported ErrorState
 
 const formatPrice = (price) => {
   const value = Number(price);
-
   if (!Number.isFinite(value)) return "-";
-
   return new Intl.NumberFormat("en-EG", {
     style: "currency",
     currency: "EGP",
@@ -53,15 +50,12 @@ export default function Products() {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  // Delete confirmation modal states
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     try {
       setError("");
-
-      // Non-admin users can open the page, but get no data.
       if (!isAdmin) {
         setProducts([]);
         setTotalPages(1);
@@ -86,9 +80,7 @@ export default function Products() {
 
       const response = await getProducts(params);
 
-      setProducts(
-        Array.isArray(response?.products) ? response.products : []
-      );
+      setProducts(Array.isArray(response?.products) ? response.products : []);
 
       setCurrentPage(Number(response?.currentPage) || currentPage);
       setTotalPages(Number(response?.totalPages) || 1);
@@ -113,22 +105,17 @@ export default function Products() {
     return () => clearTimeout(timeout);
   }, [fetchProducts]);
 
-  // Open confirmation modal
   const handleDelete = (product) => {
     setSelectedProduct(product);
   };
 
-  // Delete product after confirmation
   const confirmDelete = async () => {
     if (!selectedProduct || deleting) return;
 
     try {
       setDeleting(true);
-
       await deleteProduct(selectedProduct._id);
-
       toast.success("Product deleted successfully.");
-
       setSelectedProduct(null);
 
       if (products.length === 1 && currentPage > 1) {
@@ -143,10 +130,8 @@ export default function Products() {
     }
   };
 
-  // Close confirmation modal
   const cancelDelete = () => {
     if (deleting) return;
-
     setSelectedProduct(null);
   };
 
@@ -213,9 +198,7 @@ export default function Products() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-500">
-                Current Page
-              </p>
+              <p className="text-sm font-medium text-slate-500">Current Page</p>
               <p className="mt-2 text-3xl font-bold text-slate-900">
                 {currentPage}
                 <span className="ml-2 text-base font-medium text-slate-400">
@@ -398,19 +381,9 @@ export default function Products() {
         {loading ? (
           <TableSkeleton rows={6} cols={5} />
         ) : error ? (
-          <div className="flex min-h-72 flex-col items-center justify-center px-5 text-center">
-            <AlertCircle size={36} className="mb-3 text-rose-500" />
-            <h3 className="font-bold text-slate-800">
-              Could not load products
-            </h3>
-            <p className="mt-2 max-w-md text-sm text-slate-500">{error}</p>
-            <button
-              type="button"
-              onClick={fetchProducts}
-              className="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              Try Again
-            </button>
+          // Replaced with ErrorState
+          <div className="p-6">
+            <ErrorState message={error} onRetry={fetchProducts} />
           </div>
         ) : products.length === 0 ? (
           <div className="flex min-h-72 flex-col items-center justify-center px-5 text-center">
@@ -467,10 +440,7 @@ export default function Products() {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <ImageIcon
-                                size={20}
-                                className="text-slate-400"
-                              />
+                              <ImageIcon size={20} className="text-slate-400" />
                             )}
                           </div>
 
